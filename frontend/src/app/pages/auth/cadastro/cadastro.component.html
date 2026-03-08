@@ -1,0 +1,70 @@
+<div class="h-full bg-surface flex items-center justify-center p-4 relative overflow-hidden">
+  <div class="absolute inset-0 z-0 opacity-20 pointer-events-none"
+    style="background-image: radial-gradient(circle at 50% 50%, #00D89B 0%, transparent 40%);"></div>
+
+  <div
+    class="bg-white/80 backdrop-blur-xl p-10 rd-3xl shadow-2xl max-w-md w-full border border-gray-100 z-10 relative overflow-hidden">
+    <div class="absolute top-0 left-0 w-full h-2 bg-linear-to-r from-accent via-primary to-accent"></div>
+
+    <div class="text-center mb-8 mt-2">
+      <h1 class="text-3xl font-extrabold text-primary tracking-tight">Nova Conta</h1>
+      <p class="text-gray-500 mt-2 font-medium">Junte-se à comunidade EcoZelador</p>
+    </div>
+
+    <form [formGroup]="cadastroForm" (ngSubmit)="onSubmit()" class="flex flex-col gap-4">
+      <div class="relative">
+        <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Nome Completo</label>
+        <div class="relative flex items-center">
+          <div class="i-ph-user text-gray-400 absolute left-4 text-xl"></div>
+          <input type="text" formControlName="nome"
+            class="w-full pl-12 pr-4 py-3 bg-gray-50 border border-transparent rd-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all shadow-sm"
+            placeholder="Thiago Luciano">
+        </div>
+      </div>
+
+      <div class="relative">
+        <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Email</label>
+        <div class="relative flex items-center">
+          <div class="i-ph-envelope text-gray-400 absolute left-4 text-xl"></div>
+          <input type="email" formControlName="email"
+            class="w-full pl-12 pr-4 py-3 bg-gray-50 border border-transparent rd-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all shadow-sm"
+            placeholder="seu@email.com">
+        </div>
+      </div>
+
+      <div class="relative">
+        <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Senha</label>
+        <div class="relative flex items-center">
+          <div class="i-ph-lock-key text-gray-400 absolute left-4 text-xl"></div>
+          <input type="password" formControlName="senha"
+            class="w-full pl-12 pr-4 py-3 bg-gray-50 border border-transparent rd-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all shadow-sm"
+            placeholder="••••••••">
+        </div>
+      </div>
+
+      <div class="p-4 bg-primary/5 rd-xl border border-primary/10 flex items-start gap-3 mt-1">
+        <div class="pt-0.5">
+          <input type="checkbox" formControlName="isGestor"
+            class="w-5 h-5 text-accent border-gray-300 rd focus:ring-accent cursor-pointer">
+        </div>
+        <div>
+          <label class="block text-sm font-bold text-primary">Atuar como Gestor da Comunidade</label>
+          <p class="text-xs text-gray-500 mt-1 leading-relaxed">Você atuará de forma voluntária validando as resoluções
+            da prefeitura no seu bairro.</p>
+        </div>
+      </div>
+
+      <button type="submit" [disabled]="cadastroForm.invalid"
+        class="w-full bg-accent text-primary py-4 rd-xl font-bold hover:bg-emerald-400 hover:shadow-lg hover:shadow-accent/30 transition-all disabled:opacity-50 disabled:hover:shadow-none mt-2 cursor-pointer flex justify-center items-center gap-2">
+        <span>Criar Conta</span>
+        <div class="i-ph-user-plus-bold text-lg"></div>
+      </button>
+    </form>
+
+    <p class="text-center text-sm text-gray-500 mt-6 font-medium">
+      Já possui conta? <a routerLink="/login"
+        class="text-primary hover:text-accent transition-colors cursor-pointer border-b-2 border-transparent hover:border-accent pb-1">Fazer
+        Login</a>
+    </p>
+  </div>
+</div>

@@ -1,0 +1,10 @@
+@import '@unocss/reset/tailwind.css';
+@import 'leaflet/dist/leaflet.css';
+@import './uno.css';
+
+body {
+  margin: 0;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: #f8fafc;
+  color: #1e293b;
+}

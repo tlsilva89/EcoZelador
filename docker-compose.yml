@@ -1,0 +1,16 @@
+services:
+  mysql-db:
+    image: mysql:8.0
+    container_name: ecozelador_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: RootPassword123!
+      MYSQL_DATABASE: ecozelador_db
+    ports:
+      - "3306:3306"
+    volumes:
+      - ecozelador_mysql_data:/var/lib/mysql
+    restart: unless-stopped
+
+volumes:
+  ecozelador_mysql_data:
+    name: ecozelador_mysql_data

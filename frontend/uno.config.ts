@@ -1,0 +1,24 @@
+import { defineConfig, presetUno, presetIcons } from 'unocss';
+
+export default defineConfig({
+  presets: [
+    presetUno(),
+    presetIcons({
+      scale: 1.2,
+      warn: true,
+      extraProperties: {
+        'display': 'inline-block',
+        'vertical-align': 'middle',
+      },
+    }),
+  ],
+  theme: {
+    colors: {
+      primary: '#0F2922',
+      secondary: '#1A4235',
+      accent: '#00D89B',
+      surface: '#F4F7F6',
+      health: '#FF3B30',
+    }
+  }
+});

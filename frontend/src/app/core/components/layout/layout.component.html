@@ -1,0 +1,39 @@
+<div class="h-screen w-full flex flex-col m-0 p-0 overflow-hidden bg-surface relative">
+
+  @if (authService.isLoggedIn()) {
+  <header
+    class="h-20 bg-primary text-white flex justify-between items-center px-8 shadow-xl z-500 shrink-0 border-b border-white/10">
+    <div class="flex items-center gap-3">
+      <div class="w-12 h-12 bg-white/10 rd-xl flex items-center justify-center backdrop-blur-sm">
+        <div class="i-ph-leaf-fill text-3xl text-accent"></div>
+      </div>
+      <h1 class="text-2xl font-extrabold tracking-tight">Eco<span class="text-accent font-light">Zelador</span></h1>
+    </div>
+
+    <div class="flex items-center gap-6">
+      <div class="hidden sm:flex flex-col items-end">
+        <span class="text-xs text-gray-400 uppercase tracking-widest font-bold">Zelador Ativo</span>
+        <b class="text-white font-medium text-lg">{{ authService.userName() }}</b>
+      </div>
+      <button (click)="authService.logout()"
+        class="w-12 h-12 flex items-center justify-center hover:bg-red-500/20 text-gray-300 hover:text-red-400 rd-xl transition-all group cursor-pointer border border-transparent hover:border-red-500/30"
+        title="Sair do Sistema">
+        <div class="i-ph-sign-out-bold text-2xl group-hover:scale-110 transition-transform"></div>
+      </button>
+    </div>
+  </header>
+  }
+
+  <main class="flex-1 w-full relative overflow-y-auto">
+    <router-outlet></router-outlet>
+  </main>
+
+  <footer
+    class="h-10 bg-primary/95 text-gray-400 text-xs font-bold tracking-widest flex items-center justify-center shrink-0 border-t border-white/10 z-500">
+    POWERED BY DIGITAL SPARK
+  </footer>
+
+  <app-toast></app-toast>
+  <app-confirm-dialog></app-confirm-dialog>
+
+</div>

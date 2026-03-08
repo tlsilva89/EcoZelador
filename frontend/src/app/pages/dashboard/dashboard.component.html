@@ -1,0 +1,154 @@
+<div class="flex-1 w-full h-full flex relative z-1 overflow-hidden">
+
+  <aside class="w-96 bg-white border-r border-gray-200 flex flex-col h-full z-10 shadow-2xl shrink-0">
+    <div class="p-6 border-b border-gray-100 bg-surface">
+      <h2 class="text-xl font-extrabold text-primary flex items-center gap-2">
+        <div class="i-ph-list-bullets-bold text-accent"></div>
+        Relatos da Região
+      </h2>
+      <p class="text-xs text-gray-500 mt-1 font-medium">Clique em um card para ver no mapa</p>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-4 flex flex-col gap-4 bg-gray-50/50">
+      @for (oc of ocorrencias(); track oc.id) {
+      <div (click)="voarParaLocal(oc.latitude, oc.longitude)"
+        class="p-5 rd-2xl border shadow-sm transition-all cursor-pointer relative group"
+        [ngClass]="oc.resolvido ? 'bg-gray-50/80 border-gray-200 opacity-75 hover:opacity-100' : 'bg-white border-gray-100 hover:shadow-lg hover:border-accent/40'">
+
+        <div class="flex justify-between items-start mb-2">
+          <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-1 rd-lg"
+            [ngClass]="oc.resolvido ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'">
+            {{ oc.resolvido ? 'Resolvido' : 'Pendente' }}
+          </span>
+          <span class="text-[10px] text-gray-400 font-bold bg-gray-100 px-2 py-1 rd-lg">
+            Risco {{ obterTextoRisco(oc.risco) }}
+          </span>
+        </div>
+
+        <h3 class="font-extrabold text-gray-800 leading-tight" [ngClass]="{'line-through text-gray-500': oc.resolvido}">
+          {{ oc.titulo }}</h3>
+        @if (oc.descricao) {
+        <p class="text-xs text-gray-500 mt-2 line-clamp-2 leading-relaxed">{{ oc.descricao }}</p>
+        }
+
+        @if (authService.userRole() === 'Gestor' && !oc.resolvido) {
+        <button (click)="resolverOcorrencia(oc.id, $event)"
+          class="w-full mt-4 bg-primary/5 hover:bg-accent text-primary py-2.5 rd-xl text-xs font-bold transition-colors flex items-center justify-center gap-2">
+          <div class="i-ph-check-circle-bold text-lg"></div>
+          Validar Solução
+        </button>
+        }
+      </div>
+      }
+
+      @if (ocorrencias().length === 0) {
+      <div class="text-center p-8 text-gray-400">
+        <div class="i-ph-map-trifold-light text-6xl mx-auto mb-3 opacity-50"></div>
+        <p class="text-sm font-medium">Nenhuma ocorrência registrada no sistema.</p>
+      </div>
+      }
+    </div>
+  </aside>
+
+  <main class="flex-1 relative h-full bg-gray-100">
+
+    <div class="absolute top-6 left-1/2 transform -translate-x-1/2 w-full max-w-md px-4 z-10 pointer-events-auto">
+      <div
+        class="relative flex items-center shadow-lg rd-2xl bg-white/90 backdrop-blur-md border border-white/40 transition-all focus-within:shadow-xl focus-within:border-accent/60 focus-within:ring-4 focus-within:ring-accent/10">
+        <div class="i-ph-magnifying-glass-bold text-gray-400 absolute left-5 text-xl pointer-events-none"></div>
+        <input type="text" [formControl]="searchControl" (keydown.enter)="buscarEndereco()"
+          placeholder="Buscar por rua, bairro ou cidade..."
+          class="w-full py-3.5 pl-14 pr-14 bg-transparent focus:outline-none text-gray-700 font-medium placeholder-gray-400">
+
+        @if (buscandoEndereco()) {
+        <div class="i-ph-spinner-gap-bold animate-spin text-accent absolute right-5 text-xl pointer-events-none"></div>
+        } @else {
+        <button (click)="buscarEndereco()"
+          class="absolute right-2 w-10 h-10 flex items-center justify-center hover:bg-primary/5 rd-xl transition-colors cursor-pointer text-gray-400 hover:text-accent">
+          <div class="i-ph-arrow-right-bold text-lg"></div>
+        </button>
+        }
+      </div>
+    </div>
+
+    <div id="map" class="absolute inset-0 h-full w-full z-0"></div>
+
+    <div
+      class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 pointer-events-none z-10 flex flex-col items-center">
+      <div class="i-ph-crosshair-bold text-5xl text-health drop-shadow-xl animate-pulse"></div>
+      <div
+        class="bg-primary/90 backdrop-blur-md text-white px-4 py-2 rd-full mt-4 text-xs font-bold tracking-wider shadow-lg border border-white/10">
+        Arraste para mirar
+      </div>
+    </div>
+
+    <button (click)="abrirModal()"
+      class="absolute bottom-10 right-10 bg-accent text-primary px-8 py-5 rd-full shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 z-10 flex items-center gap-3 cursor-pointer hover:shadow-accent/40 font-bold hover:bg-emerald-400 border border-emerald-300 pointer-events-auto">
+      <div class="i-ph-map-pin-line-bold text-2xl"></div>
+      <span class="uppercase text-sm tracking-widest">Registrar Ocorrência</span>
+    </button>
+  </main>
+</div>
+
+@if (modalAberto()) {
+<div class="fixed inset-0 bg-primary/60 flex items-center justify-center z-9999 backdrop-blur-md px-4">
+  <div
+    class="bg-white p-8 rd-3xl shadow-2xl max-w-lg w-full animate-fade-in border border-gray-100 overflow-hidden relative">
+    <div class="absolute top-0 left-0 w-full h-2 bg-linear-to-r from-accent to-primary"></div>
+
+    <div class="flex justify-between items-center mb-8 mt-2">
+      <div>
+        <h2 class="text-3xl font-extrabold text-primary tracking-tight">Novo Relato</h2>
+        <p class="text-sm text-gray-500 font-medium mt-1">Detalhe o problema ambiental</p>
+      </div>
+      <button (click)="fecharModal()"
+        class="w-10 h-10 bg-gray-50 hover:bg-red-50 hover:text-red-500 rd-full flex items-center justify-center transition-colors cursor-pointer text-gray-400 border border-gray-100">
+        <div class="i-ph-x-bold text-lg"></div>
+      </button>
+    </div>
+
+    <form [formGroup]="relatoForm" (ngSubmit)="salvarRelato()" class="flex flex-col gap-5">
+      <div class="relative">
+        <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Título do Incidente</label>
+        <div class="relative flex items-center">
+          <div class="i-ph-warning-circle text-gray-400 absolute left-4 text-xl"></div>
+          <input type="text" formControlName="titulo"
+            class="w-full pl-12 pr-4 py-3 bg-gray-50 border border-transparent rd-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all shadow-sm"
+            placeholder="Ex: Descarte irregular de lixo">
+        </div>
+      </div>
+
+      <div class="relative">
+        <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Gravidade</label>
+        <div class="relative flex items-center">
+          <div class="i-ph-thermometer text-gray-400 absolute left-4 text-xl z-10 pointer-events-none"></div>
+          <select formControlName="risco"
+            class="w-full pl-12 pr-4 py-3 bg-gray-50 border border-transparent rd-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all shadow-sm appearance-none cursor-pointer font-medium text-gray-700">
+            <option [ngValue]="0">Risco Baixo</option>
+            <option [ngValue]="1">Risco Moderado</option>
+            <option [ngValue]="2">Risco Crítico</option>
+          </select>
+          <div class="i-ph-caret-down text-gray-400 absolute right-4 text-lg pointer-events-none"></div>
+        </div>
+      </div>
+
+      <div class="relative">
+        <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Descrição</label>
+        <textarea formControlName="descricao" rows="4"
+          class="w-full px-4 py-3 bg-gray-50 border border-transparent rd-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all shadow-sm resize-none"
+          placeholder="Adicione detalhes adicionais..."></textarea>
+      </div>
+
+      <div class="flex justify-end gap-3 mt-4 pt-4 border-t border-gray-100">
+        <button type="button" (click)="fecharModal()"
+          class="px-6 py-3 rd-xl bg-gray-50 text-gray-600 hover:bg-gray-100 transition-colors font-bold cursor-pointer border border-gray-200">Cancelar</button>
+        <button type="submit" [disabled]="relatoForm.invalid"
+          class="px-8 py-3 rd-xl bg-primary text-white hover:bg-secondary hover:shadow-lg transition-all font-bold cursor-pointer disabled:opacity-50 disabled:hover:shadow-none flex items-center gap-2">
+          <span>Salvar Relato</span>
+          <div class="i-ph-check-circle-bold text-lg"></div>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+}
